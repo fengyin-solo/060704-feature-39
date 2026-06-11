@@ -97,6 +97,7 @@ export interface Item {
   effect: (diary: Diary) => Diary
   targetTypes: string[]
   effectiveness: Record<string, number>
+  applicableTips: string
 }
 
 export interface TombstoneStyle {

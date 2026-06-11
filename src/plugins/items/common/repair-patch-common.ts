@@ -13,6 +13,7 @@ const repairPatchCommon: Item = {
     loveLetter: 1.5,
     nightmare: 0.5
   },
+  applicableTips: '✨ 对情书效果最佳，对噩梦效果较弱。适用于「烂中」及以前的状态。',
   effect: (diary) => {
     const stateOrder = [
       DiaryState.FRESH,

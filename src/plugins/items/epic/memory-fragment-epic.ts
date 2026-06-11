@@ -13,6 +13,7 @@ const memoryFragmentEpic: Item = {
     loveLetter: 1.2,
     nightmare: 2.0
   },
+  applicableTips: '✨ 对噩梦效果极佳，对情书效果不错。彻底清除所有腐烂效果，恢复原貌。',
   effect: (diary) => {
     return {
       ...diary,

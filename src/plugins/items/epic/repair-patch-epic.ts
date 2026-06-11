@@ -13,6 +13,7 @@ const repairPatchEpic: Item = {
     loveLetter: 1.5,
     nightmare: 0.5
   },
+  applicableTips: '✨ 对情书效果最佳，对噩梦效果较弱。适用于任何状态，直接满血复活。',
   effect: (diary) => {
     return {
       ...diary,

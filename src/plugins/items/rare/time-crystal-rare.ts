@@ -13,6 +13,7 @@ const timeCrystalRare: Item = {
     loveLetter: 0.8,
     nightmare: 1.2
   },
+  applicableTips: '✨ 对噩梦效果最佳，对情书效果较弱。延后时间更长。',
   effect: (diary) => {
     return {
       ...diary,

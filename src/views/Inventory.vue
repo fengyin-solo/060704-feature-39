@@ -168,6 +168,9 @@ function getItemEffectivenessText(item: Item): string {
                 <p class="text-gray-400 text-sm mt-1 font-mono">
                   {{ item.description }}
                 </p>
+                <p class="text-diary-gold text-xs mt-2 font-vt323 bg-diary-gold/10 px-2 py-1 rounded border border-diary-gold/30">
+                  {{ item.applicableTips }}
+                </p>
                 <div class="mt-3 pt-3 border-t border-gray-700">
                   <p class="text-xs text-gray-500 font-vt323">
                     适用类型: {{ item.targetTypes.map(t => {

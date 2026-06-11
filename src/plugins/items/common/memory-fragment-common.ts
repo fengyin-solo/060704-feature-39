@@ -13,6 +13,7 @@ const memoryFragmentCommon: Item = {
     loveLetter: 1.2,
     nightmare: 2.0
   },
+  applicableTips: '✨ 对噩梦效果极佳，对情书效果不错。当渲染效果过重时使用。',
   effect: (diary) => {
     const resetPipeline = diary.pipeline.map(step => ({
       ...step,

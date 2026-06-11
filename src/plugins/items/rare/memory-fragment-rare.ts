@@ -13,6 +13,7 @@ const memoryFragmentRare: Item = {
     loveLetter: 1.2,
     nightmare: 2.0
   },
+  applicableTips: '✨ 对噩梦效果极佳，对情书效果不错。想保留部分效果时使用。',
   effect: (diary) => {
     const enabledSteps = diary.pipeline.filter(s => s.enabled)
     if (enabledSteps.length === 0) return diary

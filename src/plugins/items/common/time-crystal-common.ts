@@ -13,6 +13,7 @@ const timeCrystalCommon: Item = {
     loveLetter: 0.8,
     nightmare: 1.2
   },
+  applicableTips: '✨ 对噩梦效果最佳，对情书效果较弱。越早使用效果越好。',
   effect: (diary) => {
     return {
       ...diary,

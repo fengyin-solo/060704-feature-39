@@ -7,7 +7,8 @@ import { useDiaryStore } from '@/stores/diary'
 import { pluginLoader } from '@/engine/PluginLoader'
 import { globalTimeline } from '@/engine/Timeline'
 import { STATE_ORDER, STATE_COLORS } from '@/types'
-import type { Item, DiarySchedule } from '@/types'
+import type { Item, DiarySchedule, ItemRarity } from '@/types'
+import { RARITY_COLORS } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,15 +55,39 @@ const stateProgress = computed(() => {
   return (currentIndex / (STATE_ORDER.length - 1)) * 100
 })
 
-const availableItems = computed(() => {
-  const items: { item: Item; count: number }[] = []
+interface ItemWithScore {
+  item: Item
+  count: number
+  score: number
+  isBest: boolean
+}
+
+const availableItems = computed((): ItemWithScore[] => {
+  const items: ItemWithScore[] = []
+  if (!currentDiary.value) return items
+
+  const diaryType = pluginLoader.getDiaryType(currentDiary.value.type)
+
   Object.values(itemsByRarity.value).forEach(rarityItems => {
     rarityItems.forEach(({ item, count }) => {
-      if (currentDiary.value && item.targetTypes.includes(currentDiary.value.type)) {
-        items.push({ item, count })
+      if (item.targetTypes.includes(currentDiary.value!.type)) {
+        const effectiveness = item.effectiveness[currentDiary.value!.type] || 1
+        const baseName = item.id.replace(/_(common|rare|epic)$/, '')
+        const modifier = diaryType?.itemEffectModifiers[baseName] || 1
+        const score = effectiveness * modifier
+        items.push({ item, count, score, isBest: false })
       }
     })
   })
+
+  if (items.length > 0) {
+    items.sort((a, b) => b.score - a.score)
+    const maxScore = items[0].score
+    items.forEach(i => {
+      i.isBest = i.score === maxScore && maxScore > 1
+    })
+  }
+
   return items
 })
 
@@ -464,19 +489,41 @@ function formatTime(offset: number): string {
             </p>
           </div>
           
-          <div v-else class="space-y-2">
+          <div v-else class="space-y-3">
             <div
-              v-for="{ item, count } in availableItems"
+              v-for="{ item, count, score, isBest } in availableItems"
               :key="item.id"
-              class="flex items-center justify-between p-3 rounded border-2 cursor-pointer transition-all hover:bg-gray-800/50"
-              :class="`item-card ${item.rarity}`"
+              class="flex items-center justify-between p-3 rounded border-2 cursor-pointer transition-all hover:scale-[1.01]"
+              :class="[
+                `item-card ${item.rarity}`,
+                isBest ? 'border-diary-gold shadow-[0_0_15px_rgba(255,215,0,0.3)] bg-diary-gold/5' : ''
+              ]"
               @click="handleUseItem(item.id)"
             >
               <div class="flex items-center gap-3">
                 <span class="text-2xl">{{ item.icon }}</span>
-                <div>
-                  <div class="font-vt323">{{ item.name }}</div>
-                  <div class="text-xs text-gray-500">{{ item.description }}</div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-vt323" :style="{ color: RARITY_COLORS[item.rarity as ItemRarity] }">{{ item.name }}</span>
+                    <span
+                      v-if="isBest"
+                      class="px-2 py-0.5 rounded text-xs font-vt323 bg-diary-gold/20 text-diary-gold border border-diary-gold/50"
+                    >
+                      ⭐ 推荐
+                    </span>
+                    <span
+                      class="px-2 py-0.5 rounded text-xs font-vt323"
+                      :class="[
+                        score >= 1.5 ? 'bg-green-500/20 text-green-400 border border-green-500/50' :
+                        score >= 1 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50' :
+                        'bg-orange-500/20 text-orange-400 border border-orange-500/50'
+                      ]"
+                    >
+                      适配度 {{ score.toFixed(1) }}x
+                    </span>
+                  </div>
+                  <div class="text-xs text-gray-500 mt-1">{{ item.description }}</div>
+                  <div class="text-xs text-diary-gold mt-1 font-vt323">{{ item.applicableTips }}</div>
                 </div>
               </div>
               <div class="text-right">
